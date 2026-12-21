@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM obstétrique flashcards - Wendlassida Murielle S. Kafando</title>
+<link rel="icon" href="/images/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+.back{display:inline-block;color:#e9d4dc;font-size:14px;text-decoration:none;margin-bottom:6px}.back:hover{color:#fff;text-decoration:underline}
+/* VOICE everyday study tool, calm and clinical, made to be checked by a teacher
+   IDEA a deck of exam index cards: recto question, verso corrigé, a tally sheet of 24 boxes
+   PICTURE the current card, large and centred, in its chapter colour, with the 24-box map above
+   COLOUR white ground, deep wine band, chapter colours wine / indigo / teal, green-amber-coral marks
+   TYPE Sora for ids and titles + Source Sans 3 for text
+   LAYOUT band with title, mode and id; map strip; the card; controls under it. Phone: same order stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#130c10);--ink:light-dark(#1d1418,#f3ecef);--soft:light-dark(#6b5a62,#b9a8b0);--line:light-dark(#e6dde1,#3a2a31);--panel:light-dark(#faf6f8,#1d1318);--band:light-dark(#4a0f24,#2a0814);--hrp:light-dark(#8c1d40,#e2688f);--ru:light-dark(#2b3a8f,#8f9cf0);--pp:light-dark(#0e6f63,#4fc9b6);--ok:light-dark(#157a43,#5fd08f);--miss:light-dark(#a8650a,#f0b85a);--bad:light-dark(#c4312f,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.qid,.big{font-family:Sora,system-ui,sans-serif;letter-spacing:-.02em}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hrp);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{background:var(--band);color:#fff;padding-block:22px 18px}
+.band .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.08;margin:0;text-wrap:balance;font-weight:700}
+.sub{margin:6px 0 0;color:#e9d4dc;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;background:rgb(255 255 255/.12);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;color:#fff;padding:9px 14px;border-radius:9px;min-height:40px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:#4a0f24}
+.pid{display:flex;align-items:center;gap:8px;font-size:14px;color:#e9d4dc}
+.pid input{width:9.5em;background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.3);border-radius:9px;padding:8px 10px;color:#fff;font-size:16px}
+.modehelp{background:var(--panel);border-bottom:1px solid var(--line);font-size:15px;color:var(--soft)}
+.modehelp .wrap{padding-block:10px;display:flex;gap:10px 20px;flex-wrap:wrap;justify-content:space-between}
+#status{white-space:nowrap}
+.map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0 18px}
+.grp h3{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--soft)}
+.cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.cell{height:34px;border-radius:6px;border:1.5px solid var(--c);background:transparent;font:600 12px Sora,sans-serif;color:var(--c);position:relative;padding:0}
+.cell.done{background:var(--c);color:var(--bg)}
+.cell.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.cell i{position:absolute;right:-3px;top:-4px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg)}
+.cell i.ok{background:var(--ok)}.cell i.ko{background:var(--bad)}.cell i.fl{background:var(--miss)}
+.c-HRP{--c:var(--hrp)}.c-RU{--c:var(--ru)}.c-PP{--c:var(--pp)}
+.card{border:1px solid var(--line);border-top:8px solid var(--c);border-radius:16px;background:var(--bg);padding:clamp(18px,3.2vw,34px);box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgb(60 10 30/.45);animation:in .28s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+.chead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;color:var(--c);font-weight:600;font-size:15px}
+.qid{font-size:15px}
+.card h2{font-size:clamp(24px,3.2vw,32px);line-height:1.1;margin:8px 0 10px}
+.stem{margin:0 0 18px;font-size:18px;max-width:68ch}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.opt{width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 14px;min-height:54px}
+.opt b{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;border:1.5px solid var(--c);color:var(--c);font:700 15px Sora,sans-serif}
+.opt[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,var(--bg))}
+.opt[aria-pressed=true] b{background:var(--c);color:var(--bg)}
+.opt:disabled{cursor:default;color:inherit}
+.opt em{font-style:normal;font-size:13px;font-weight:700;white-space:nowrap}
+.opt.ok{border-color:var(--ok)}.opt.ok em{color:var(--ok)}
+.opt.miss{border-color:var(--miss);border-style:dashed}.opt.miss em{color:var(--miss)}
+.opt.bad{border-color:var(--bad)}.opt.bad em{color:var(--bad)}
+.opt.key{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--bg))}.opt.key b{border-color:var(--ok);color:var(--ok)}
+.opt.dim{opacity:.62}
+.verso{margin-top:18px;border-top:1.5px dashed var(--line);padding-top:16px}
+.verso .k{font:700 18px Sora,sans-serif;margin:0 0 6px}
+.verso p{margin:0 0 8px;max-width:70ch}
+.verdict{font-weight:700}
+.verdict.ok{color:var(--ok)}.verdict.ko{color:var(--bad)}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;margin:16px 0 8px}
+.conf{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft)}
+.conf .seg{background:var(--panel);border:1px solid var(--line)}
+.conf .seg button{color:var(--ink);min-width:40px;padding:8px 10px}
+.conf .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--c,var(--hrp));border-color:var(--c,var(--hrp));color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:default}
+.rev{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rev h3{margin:0 0 8px;font-size:16px}
+.vbtns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.vbtns button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+.vbtns button[aria-pressed=true][data-v=ok]{border-color:var(--ok);background:var(--ok);color:var(--bg)}
+.vbtns button[aria-pressed=true][data-v=reword]{border-color:var(--miss);background:var(--miss);color:var(--bg)}
+.vbtns button[aria-pressed=true][data-v=key]{border-color:var(--bad);background:var(--bad);color:var(--bg)}
+textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px}
+.hint{font-size:14px;color:var(--soft);margin:6px 0 30px}
+.res{padding-block:10px 40px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:18px;margin:16px 0 24px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel)}
+.big{font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar span:last-child{text-align:right;white-space:nowrap}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.track div{height:100%;background:var(--c)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--soft)}
+td.n{white-space:nowrap;font-family:Sora,sans-serif;font-size:14px}
+.okc{color:var(--ok);font-weight:700}.koc{color:var(--bad);font-weight:700}.mc{color:var(--miss);font-weight:700}
+.exp{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#csvbox{display:none;width:100%;min-height:160px;font:13px/1.4 ui-monospace,monospace}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:700px){.map{grid-template-columns:minmax(0,1fr)}.cells{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--soft)}.opt{grid-template-columns:32px minmax(0,1fr);padding:10px}.opt em{grid-column:2}.bar{grid-template-columns:7em minmax(0,1fr) 3em}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div>
+      <a class="back" href="/">← Retour au portfolio</a>
+      <h1>QCM d’obstétrique en cartes</h1>
+      <p class="sub">HRP, rupture utérine et placenta prævia · 24 questions · une ou plusieurs réponses exactes</p>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Mode" id="modes">
+        <button data-m="train">Entraînement</button>
+        <button data-m="exam">Évaluation</button>
+        <button data-m="review">Relecture</button>
+        <button data-m="results">Résultats</button>
+      </div>
+      <label class="pid">Identifiant <input id="pid" autocomplete="off" spellcheck="false"></label>
+    </div>
+  </div>
+</header>
+<div class="modehelp"><div class="wrap"><span id="help"></span><span id="status">Enregistré sur ce navigateur</span></div></div>
+<main class="wrap">
+  <section id="deck">
+    <nav class="map" id="map" aria-label="Questions"></nav>
+    <div id="card"></div>
+    <p class="hint">Raccourcis : touches A à E pour cocher, Entrée pour valider, flèches gauche et droite pour changer de carte.</p>
+  </section>
+  <section id="res" class="res" hidden></section>
+</main>
+<script>
+{
+const VERSION='v1 (déc. 2026)';
+/* Collez ici l'URL de l'application Web Google Apps Script (voir LISEZMOI). Vide = aucun envoi. */
+const SEND_URL='https://script.google.com/macros/s/AKfycbxByxAQPfVCnoTLYggMqb1EdSBYRBYCYtpdh-uy-mDTsorAPpaduijBm75DioblNh9M/exec';
+const CH={HRP:'Hématome rétroplacentaire',RU:'Rupture utérine',PP:'Placenta prævia'};
+const Q=[
+{id:'HRP-01',t:'Définition',s:'Quelles propositions définissent correctement l’hématome rétroplacentaire ?',o:['Il correspond au décollement prématuré d’un placenta normalement inséré.','Il est défini par une insertion placentaire recouvrant l’orifice interne du col.','Il comporte la constitution d’un hématome entre le placenta et la paroi utérine.','Il peut survenir au troisième trimestre ou pendant le travail.','Son diagnostic suppose obligatoirement l’existence de métrorragies abondantes.'],k:'ACD',w:'L’HRP est un décollement prématuré du placenta normalement inséré, avec formation d’un hématome rétroplacentaire. B décrit une insertion prævia recouvrante. Une extériorisation abondante du sang n’est pas nécessaire.'},
+{id:'HRP-02',t:'Étiologie et mécanismes',s:'Concernant les facteurs favorisants et les mécanismes décrits dans le cours, quelles propositions sont exactes ?',o:['L’absence d’HTA permet d’écarter le diagnostic d’HRP.','Un traumatisme abdominal peut être suivi d’un HRP après un intervalle de plusieurs jours.','Le tabagisme figure parmi les facteurs favorisants cités.','La survenue de troubles de la coagulation est incompatible avec un HRP initialement peu extériorisé.','Une coagulation intravasculaire disséminée peut compliquer l’évolution.'],k:'BCE',w:'Le cours cite les traumatismes, le tabagisme et la possibilité de CIVD. L’HTA est un facteur associé, mais son absence n’exclut pas l’HRP. Un saignement externe limité ne préjuge pas de la gravité.'},
+{id:'HRP-03',t:'Tableau clinique et anatomopathologique',s:'Une gestante au troisième trimestre présente une douleur abdominale brutale, des métrorragies peu abondantes et une altération rapide de son état général. Quels éléments renforcent l’hypothèse d’un HRP complet ?',o:['Une douleur permanente associée à un utérus dur et douloureux.','Un choc dont l’importance dépasse celle suggérée par les pertes sanguines visibles.','Une diminution progressive de la hauteur utérine traduisant l’accumulation de l’hématome.','Après la délivrance, une dépression de la face maternelle du placenta en regard d’un caillot.','Un relâchement utérin complet et indolore entre les épisodes douloureux.'],k:'ABD',w:'La douleur permanente, l’utérus de bois et la discordance entre le choc et les pertes visibles caractérisent la forme complète. L’hématome peut faire augmenter la hauteur utérine. La cupule placentaire correspond à une dépression en regard du caillot.'},
+{id:'HRP-04',t:'Classification de Sher',s:'Quelles correspondances sont exactes ?',o:['Le grade 1 correspond à des saignements isolés.','Le grade 2 correspond à un tableau clinique plus complet avec un enfant vivant.','Le grade 3A associe une mort fœtale et des troubles de la coagulation.','Le grade 3B associe une mort fœtale et des troubles de la coagulation.','La distinction entre les grades 3A et 3B repose sur l’importance de l’hémorragie extériorisée.'],k:'ABD',w:'Le grade 3 associe le tableau complet à une mort fœtale : 3A sans troubles de la coagulation, 3B avec troubles de la coagulation.'},
+{id:'HRP-05',t:'Diagnostic et examens complémentaires',s:'Quels énoncés correspondent à la démarche diagnostique présentée dans le cours ?',o:['Le diagnostic repose uniquement sur la couleur du sang extériorisé.','L’échographie peut mettre en évidence l’hématome et préciser sa localisation.','L’étude du rythme cardiaque fœtal peut retrouver une bradycardie.','Le bilan d’hémostase contribue à rechercher une complication maternelle.','La numération formule sanguine permet, à elle seule, de distinguer l’HRP du placenta prævia.'],k:'BCD',w:'L’échographie recherche l’hématome. L’étude du rythme évalue le retentissement fœtal. Le bilan d’hémostase recherche une complication. Ni la couleur du sang ni la NFS ne suffisent isolément au diagnostic.'},
+{id:'HRP-06',t:'Diagnostic différentiel',s:'Devant une hémorragie du troisième trimestre, quelles propositions sont exactes ?',o:['Des saignements rouges, indolores et récidivants orientent davantage vers un placenta prævia.','Une contracture utérine permanente et douloureuse oriente davantage vers un HRP.','La perception du fœtus sous la paroi abdominale, avec disparition de la présentation au toucher vaginal, oriente vers une rupture utérine.','L’absence de bruits du cœur fœtal distingue à elle seule l’HRP de la rupture utérine.','Un faible saignement extériorisé permet d’exclure une hémorragie maternelle grave.'],k:'ABC',w:'Les trois premières propositions décrivent les principaux éléments d’orientation. L’absence de bruits du cœur fœtal peut se rencontrer dans l’HRP comme dans la rupture utérine. Une hémorragie grave peut être peu extériorisée.'},
+{id:'HRP-07',t:'Principes de prise en charge',s:'Selon le cours, quelles propositions décrivent correctement les principes de prise en charge d’un HRP ?',o:['La prise en charge vise à sauvegarder la vie maternelle et celle du fœtus s’il est vivant.','La réanimation est réservée aux patientes présentant une hémorragie extériorisée abondante.','La correction du collapsus et le recours aux produits sanguins font partie des moyens thérapeutiques.','Une mort fœtale supprime la nécessité d’une prise en charge obstétricale urgente.','La décision obstétricale tient notamment compte de la vitalité fœtale et de l’avancement du travail.'],k:'ACE',w:'Le cours associe réanimation et prise en charge obstétricale rapide. La mort fœtale ne supprime pas le risque maternel et ne justifie pas une attente non surveillée.'},
+{id:'HRP-08',t:'Complications et pronostic',s:'Quelles propositions sont exactes ?',o:['L’HRP peut se compliquer d’un choc hypovolémique.','L’utérus de Couvelaire correspond à une rupture complète de la paroi utérine.','Une insuffisance rénale peut compliquer l’évolution maternelle.','La faible abondance des métrorragies constitue un facteur suffisant de bon pronostic.','La mort fœtale et les troubles de la coagulation font partie des complications redoutées.'],k:'ACE',w:'Le choc, l’insuffisance rénale, les troubles de la coagulation et la mort fœtale sont des complications décrites. L’utérus de Couvelaire correspond à une infiltration hémorragique du myomètre, et non à une rupture complète.'},
+{id:'RU-01',t:'Définition et limites',s:'Selon la définition retenue dans le cours, quelles propositions sont exactes ?',o:['La rupture utérine est une solution de continuité non chirurgicale de l’utérus gravide.','Toute déchirure isolée du col survenant pendant l’accouchement répond à cette définition.','Une incision utérine réalisée au cours d’une césarienne constitue une rupture utérine.','Les perforations provoquées par une manœuvre abortive sont exclues de cette définition.','La rupture peut survenir pendant la grossesse ou pendant le travail.'],k:'ADE',w:'La définition du cours exclut les déchirures isolées du col et les perforations liées aux manœuvres abortives. Une incision chirurgicale n’est pas une rupture utérine.'},
+{id:'RU-02',t:'Causes et facteurs favorisants',s:'Quels éléments sont cités comme causes ou facteurs favorisants de rupture utérine ?',o:['Une cicatrice de césarienne ou de myomectomie.','Un obstacle prævia, tel qu’un fibrome.','Une macrosomie ou une présentation fœtale vicieuse.','Un usage excessif d’utérotoniques.','La primiparité, à elle seule, comme cause principale des ruptures spontanées sur utérus sain.'],k:'ABCD',w:'Le cours distingue notamment les causes cicatricielles, les obstacles maternels, les anomalies fœtales et les causes iatrogènes. Il cite la multiparité parmi les facteurs maternels.'},
+{id:'RU-03',t:'Anatomie pathologique',s:'Concernant les lésions décrites, quelles propositions sont exactes ?',o:['Les ruptures segmentaires constituent la localisation la plus fréquente dans le cours.','Une rupture incomplète sur utérus cicatriciel peut correspondre à une déhiscence.','Une rupture complète respecte nécessairement le péritoine.','Des lésions vésicales peuvent être associées à la rupture.','L’absence de lésion vaginale exclut une rupture utérine complète.'],k:'ABD',w:'Les ruptures segmentaires sont les plus fréquentes. La déhiscence est une forme incomplète sur cicatrice. Une rupture complète intéresse toute l’épaisseur de la paroi. Une lésion vaginale associée n’est pas obligatoire.'},
+{id:'RU-04',t:'Syndrome de prérupture',s:'Chez une parturiente présentant une dystocie prolongée, quels signes évoquent une rupture imminente ?',o:['Des contractions rapprochées avec un mauvais relâchement utérin.','Un utérus prenant une forme en sablier.','Un allongement et un amincissement du segment inférieur.','Des ligaments ronds tendus et douloureux.','Une disparition de la présentation accompagnée d’une perception du fœtus sous la peau.'],k:'ABCD',w:'Ces signes appartiennent aux prodromes ou au syndrome de prérupture de Bandl-Frommel. La disparition de la présentation et la perception du fœtus sous la peau évoquent une rupture déjà constituée.'},
+{id:'RU-05',t:'Rupture complète constituée',s:'Quels éléments appartiennent au tableau typique de rupture complète décrit dans le cours ?',o:['Une douleur brutale en coup de poignard, pouvant être suivie d’une accalmie.','Un état de choc malgré une hémorragie génitale parfois minime.','La perception abdominale d’une masse ferme distincte du fœtus, correspondant à l’utérus rétracté.','Une descente soudaine et durable de la présentation dans l’excavation pelvienne.','Une disparition de la présentation au toucher vaginal.'],k:'ABCE',w:'Le tableau associe douleur initiale parfois suivie d’une accalmie, choc, signes d’expulsion du fœtus hors de l’utérus et disparition de la présentation. D décrit une progression fœtale qui ne correspond pas au tableau présenté.'},
+{id:'RU-06',t:'Formes cliniques et diagnostic différentiel',s:'Quelles propositions sont exactes ?',o:['Sur utérus cicatriciel, une douleur localisée persistante entre les contractions peut constituer un signe d’appel.','L’absence de saignement vaginal abondant exclut une déhiscence utérine.','Une rupture négligée peut se révéler après l’accouchement par une péritonite ou une septicémie.','Un utérus régulièrement augmenté de volume, dur et douloureux, associé à des métrorragies noirâtres, oriente davantage vers un HRP.','Le placenta prævia typique et la rupture complète présentent tous deux une disparition de la présentation au toucher vaginal.'],k:'ACD',w:'Les formes sur cicatrice peuvent être insidieuses, avec peu ou pas de saignement vaginal. Les formes négligées peuvent se révéler par une infection grave. La disparition de la présentation n’est pas un signe typique du placenta prævia.'},
+{id:'RU-07',t:'Traitement',s:'Selon le cours, quelles propositions sont exactes ?',o:['Le traitement du choc doit débuter immédiatement.','La réparation chirurgicale doit attendre la correction complète de toute anomalie biologique.','Une hystérorraphie peut être envisagée pour des lésions minimes et récentes.','Des lésions étendues ou septiques peuvent conduire à une hystérectomie.','La réparation utérine dispense de rechercher et de traiter les lésions associées.'],k:'ACD',w:'La réanimation commence immédiatement, parallèlement à l’organisation du traitement chirurgical. Le type de réparation dépend notamment de l’étendue et de l’ancienneté des lésions. Les lésions associées doivent être recherchées et traitées.'},
+{id:'RU-08',t:'Prévention et pronostic',s:'Quelles propositions sont exactes ?',o:['Le dépistage des dystocies et la surveillance du travail participent à la prévention.','Une utilisation prudente des ocytociques constitue une mesure préventive.','Une hystérorraphie supprime le risque de rupture lors d’une grossesse ultérieure.','Le pronostic vital maternel peut être engagé par un choc hémorragique ou septique.','Les ruptures incomplètes garantissent l’absence d’asphyxie néonatale.'],k:'ABD',w:'La prévention repose notamment sur la surveillance du travail et l’utilisation prudente des utérotoniques. Une réparation conservatrice expose à un risque de rupture ultérieure. Une rupture incomplète peut s’accompagner d’une asphyxie néonatale.'},
+{id:'PP-01',t:'Définition et facteurs favorisants',s:'Selon le cours, quelles propositions sont exactes ?',o:['Le placenta prævia correspond à une insertion placentaire en partie ou en totalité sur le segment inférieur.','Il suppose nécessairement un recouvrement complet de l’orifice interne du col.','Des antécédents de césarienne ou de gestes endo-utérins constituent des facteurs favorisants.','La multiparité et l’âge maternel avancé figurent parmi les facteurs favorisants.','Une insertion basse identifiée en début de grossesse persiste nécessairement jusqu’à l’accouchement.'],k:'ACD',w:'La définition du cours comprend les insertions sur le segment inférieur, avec ou sans recouvrement cervical. Une insertion basse précoce peut évoluer avec le développement de l’utérus.'},
+{id:'PP-02',t:'Classification anatomique',s:'Dans la classification anatomique présentée dans le cours, quelles propositions sont exactes ?',o:['Le placenta prævia latéral reste à distance de l’orifice interne du col.','Le placenta prævia marginal affleure l’orifice interne sans le recouvrir.','Le placenta prævia central recouvre l’orifice interne.','Pendant le travail, la classification distingue notamment les variétés recouvrantes et non recouvrantes.','Les termes « marginal » et « central » désignent deux insertions ayant le même rapport avec l’orifice interne.'],k:'ABCD',w:'Ces réponses reprennent la classification anatomique historique enseignée dans le support. « Marginal » signifie au contact de l’orifice interne sans recouvrement. « central » implique un recouvrement.'},
+{id:'PP-03',t:'Mécanismes des hémorragies',s:'Quelles associations correspondent aux mécanismes décrits dans le cours ?',o:['Pendant la grossesse, le tiraillement des membranes est invoqué pour les variétés périphériques.','Pendant la grossesse, la formation et l’ampliation du segment inférieur peuvent provoquer un clivage dans les variétés centrales.','Pendant le travail, la théorie du glissement explique le décollement lié à la dilatation.','Après la naissance, une mauvaise rétraction du segment inférieur peut contribuer à l’hémorragie.','L’hémorragie du placenta prævia provient exclusivement de la circulation fœtale.'],k:'ABCD',w:'Le cours distingue tiraillement, clivage et glissement selon la situation. Il décrit aussi le rôle de la mauvaise rétraction du segment inférieur après la naissance. Le saignement est principalement maternel, avec une participation fœtale possible.'},
+{id:'PP-04',t:'Diagnostic clinique',s:'Quels éléments orientent vers un placenta prævia hémorragique typique pendant la grossesse ?',o:['Des métrorragies spontanées, indolores et récidivantes de sang rouge.','Un utérus souple en dehors des contractions.','Une présentation haute, mobile ou irrégulière.','Une contracture utérine permanente indispensable au diagnostic.','Des signes généraux pouvant être en rapport avec l’importance des pertes sanguines.'],k:'ABCE',w:'Le tableau typique associe saignement rouge, indolore et récidivant, utérus souple et présentation haute ou anormale. Une contracture permanente fait rechercher notamment un HRP associé.'},
+{id:'PP-05',t:'Examens et évaluation du retentissement',s:'Quelles propositions sont exactes ?',o:['L’échographie permet de localiser le placenta et de préciser son insertion.','L’examen au spéculum peut aider à exclure une origine cervicale ou vaginale du saignement.','Un toucher vaginal intracervical répété est nécessaire pour confirmer le diagnostic.','Le groupage sanguin, la NFS et les tests de coagulation contribuent au bilan de retentissement et à la préparation thérapeutique.','La perception de bruits du cœur fœtal dispense de toute évaluation ultérieure du retentissement fœtal.'],k:'ABD',w:'L’échographie précise la localisation placentaire. Le spéculum recherche notamment une origine locale du saignement. Le cours avertit du risque d’hémorragie provoquée par un examen intracervical. Une activité cardiaque présente ne suffit pas à établir le bien-être fœtal.'},
+{id:'PP-06',t:'Diagnostic différentiel',s:'Quelles propositions sont exactes ?',o:['Des métrorragies noirâtres associées à une douleur brutale et à une hypertonie orientent vers un HRP.','La perception du fœtus sous la peau et un état de choc font évoquer une rupture utérine.','L’hémorragie de Benkiser peut résulter de la rupture d’un vaisseau fœtal prævia lors de la rupture des membranes.','Une lésion cervicale ou vaginale peut être à l’origine d’un saignement génital pendant la grossesse.','La présence d’une activité cardiaque fœtale suffit à exclure toutes les autres causes d’hémorragie.'],k:'ABCD',w:'Ces propositions correspondent aux diagnostics différentiels présentés dans le chapitre du placenta prævia. La vitalité fœtale n’est pas, à elle seule, un critère permettant de trancher.'},
+{id:'PP-07',t:'Conduite obstétricale',s:'Selon les indications exposées dans le cours, quelles propositions sont exactes ?',o:['Une hémorragie cataclysmique constitue une indication de césarienne.','Un placenta prævia recouvrant pendant le travail relève d’une césarienne.','Tout placenta prævia non recouvrant impose une césarienne, indépendamment de l’évolution du saignement et de l’état fœtal.','Dans une variété non recouvrante, la persistance de l’hémorragie ou une souffrance fœtale aiguë conduit à envisager une césarienne.','L’expulsion du fœtus met fin au risque hémorragique lié au placenta prævia.'],k:'ABD',w:'Ces indications suivent le cours. Pour une variété non recouvrante, le choix dépend notamment du saignement et de l’état fœtal. Le risque hémorragique persiste pendant et après la délivrance.'},
+{id:'PP-08',t:'Complications et pronostic',s:'Quelles propositions sont exactes ?',o:['La prématurité constitue un risque fœtal important.','Une procidence du cordon peut compliquer l’évolution.','Un placenta accreta associé peut rendre la délivrance difficile et provoquer une hémorragie grave.','Une bonne tolérance du premier épisode de saignement garantit un pronostic favorable pour la suite de la grossesse.','L’HRP peut être associé à un placenta prævia.'],k:'ABCE',w:'Le cours décrit la prématurité, la procidence, l’association à un placenta accreta et l’association à un HRP. Les épisodes hémorragiques peuvent récidiver malgré une bonne tolérance initiale.'}
+];
+const L='ABCDE';
+const chOf=q=>q.id.split('-')[0];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const HELP={train:'Entraînement : cochez, validez, puis la carte se retourne avec le corrigé.',exam:'Évaluation : vos réponses sont enregistrées. Le corrigé apparaît une fois l’évaluation terminée.',review:'Relecture enseignant : le corrigé est visible. Indiquez pour chaque question si elle est conforme et commentez.',results:'Résultats : score exact par question (1 ou 0), détail par proposition et export CSV.'};
+const VLAB={ok:'Conforme',reword:'À reformuler',key:'Corrigé à revoir'};
+const KEY='qcm-obst-v1';
+const fresh=()=>({sid:Math.random().toString(36).slice(2,10),pid:'ETU-'+Math.random().toString(36).slice(2,6).toUpperCase(),mode:'train',idx:0,runs:{train:{},exam:{}},examDone:false,reviews:{}});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+if(!S.sid)S.sid=Math.random().toString(36).slice(2,10);
+let t0=Date.now(),db=null,uid=null,dbReady=false,dbT=null,isOwner=false;
+const run=()=>S.runs[S.mode==='exam'?'exam':'train'];
+const rec=q=>run()[q.id]||(run()[q.id]={sel:[0,0,0,0,0],submitted:false,ms:0,conf:null,ts:null});
+const keyArr=q=>[...L].map(c=>q.k.includes(c)?1:0);
+const exact=(r,q)=>r&&r.submitted&&keyArr(q).every((v,i)=>v===r.sel[i]);
+const revealed=r=>S.mode==='review'||(S.mode==='train'&&r.submitted)||(S.mode==='exam'&&S.examDone);
+const letters=a=>a.map((v,i)=>v?L[i]:'').join(', ').replace(/(, )+/g,', ').replace(/^, |, $/g,'')||'aucune';
+function setStatus(t){$('status').textContent=t}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(db&&uid&&dbReady){clearTimeout(dbT);setStatus('Envoi…');dbT=setTimeout(async()=>{
+    try{await db.doc('submissions/'+uid).set({pid:S.pid,version:VERSION,updated:Date.now(),runs:S.runs,examDone:S.examDone,reviews:S.reviews});setStatus('Enregistré et transmis à l’auteur')}
+    catch(e){setStatus('Enregistré sur ce navigateur seulement : utilisez Copier le CSV')}
+  },1200)}
+}
+function stamp(){if(S.mode==='train'||S.mode==='exam'){const r=rec(Q[S.idx]);if(!r.submitted||S.mode==='exam'&&!S.examDone)r.ms+=Date.now()-t0}t0=Date.now()}
+function renderMap(){
+  $('map').innerHTML=Object.keys(CH).map(c=>`<div class="grp c-${c}"><h3>${CH[c]}</h3><div class="cells">${Q.map((q,i)=>[q,i]).filter(([q])=>chOf(q)===c).map(([q,i])=>{
+    let r=S.mode==='review'?null:run()[q.id],dot='';
+    if(S.mode==='review'){const v=S.reviews[q.id]?.v;dot=v==='ok'?'<i class="ok"></i>':v?'<i class="fl"></i>':''}
+    else if(r&&r.submitted&&revealed(r))dot=exact(r,q)?'<i class="ok"></i>':'<i class="ko"></i>';
+    const done=S.mode==='review'?!!S.reviews[q.id]?.v:r&&r.submitted;
+    return `<button class="cell${done?' done':''}${i===S.idx?' cur':''}" data-i="${i}" aria-label="${q.id}">${q.id.split('-')[1]}${dot}</button>`}).join('')}</div></div>`).join('');
+}
+function renderCard(){
+  const q=Q[S.idx],c=chOf(q),rv=S.mode==='review',r=rv?null:rec(q),show=rv||revealed(r),key=keyArr(q);
+  const n=Q.filter(x=>chOf(x)===c).indexOf(q)+1;
+  const opts=q.o.map((t,i)=>{
+    let cls='',mark='';
+    if(rv){cls=key[i]?'key':'dim';mark=key[i]?'Exacte':''}
+    else if(show){const s=r.sel[i];if(key[i]&&s){cls='ok';mark='Exacte, cochée'}else if(key[i]){cls='miss';mark='Exacte, oubliée'}else if(s){cls='bad';mark='Distracteur coché'}else{cls='dim'}}
+    const pressed=!rv&&r.sel[i]?'true':'false';
+    return `<li><button class="opt ${cls}" data-o="${i}" aria-pressed="${pressed}" ${show?'disabled':''}><b>${L[i]}</b><span>${esc(t)}</span>${mark?`<em>${mark}</em>`:''}</button></li>`}).join('');
+  let verso='';
+  if(show){
+    const you=rv?'':`<p class="verdict ${exact(r,q)?'ok':'ko'}">${!r.submitted?'Non répondue':exact(r,q)?'Réponse exacte · 1 point':'Réponse inexacte · 0 point'}${r.submitted?` (votre réponse : ${letters(r.sel)})`:''}</p>`;
+    verso=`<div class="verso"><p class="k">Réponses exactes : ${q.k.split('').join(', ')}</p><p>${esc(q.w)}</p>${you}</div>`;
+  }
+  let ctrl='';
+  const last=S.idx===Q.length-1;
+  const nav=`<button class="btn" data-a="prev" ${S.idx?'':'disabled'}>Précédente</button>`;
+  if(rv){
+    const R=S.reviews[q.id]||{};
+    ctrl=`<div class="rev"><h3>Avis de relecture sur ${q.id}</h3><div class="vbtns">${Object.entries(VLAB).map(([v,l])=>`<button data-v="${v}" aria-pressed="${R.v===v}">${l}</button>`).join('')}</div><label for="cmt" class="note">Commentaire (formulation, distracteur, corrigé, source)</label><textarea id="cmt" placeholder="Facultatif">${esc(R.c||'')}</textarea></div>
+    <div class="ctrl"><span class="note">${Object.values(S.reviews).filter(x=>x.v).length} / 24 questions relues</span><div class="btns">${nav}<button class="btn pri" data-a="next">${last?'Voir le bilan':'Suivante'}</button></div></div>`;
+  }else{
+    const conf=`<div class="conf">Confiance<div class="seg" role="group" aria-label="Confiance">${[1,2,3,4,5].map(v=>`<button data-c="${v}" aria-pressed="${r.conf===v}" ${show&&S.mode==='train'?'disabled':''}>${v}</button>`).join('')}</div></div>`;
+    let main;
+    if(S.mode==='train')main=r.submitted?`<button class="btn" data-a="retry">Réessayer</button><button class="btn pri" data-a="next">${last?'Voir les résultats':'Suivante'}</button>`:`<button class="btn pri" data-a="submit">Valider et retourner</button>`;
+    else if(S.examDone)main=`<button class="btn pri" data-a="next">${last?'Voir les résultats':'Suivante'}</button>`;
+    else main=`<button class="btn pri" data-a="submit">${r.submitted?'Mettre à jour':'Enregistrer'} et continuer</button>${Object.values(S.runs.exam).filter(x=>x.submitted).length?`<button class="btn" data-a="finish">Terminer l’évaluation</button>`:''}`;
+    ctrl=`<div class="ctrl">${conf}<div class="btns">${nav}${main}</div></div>`;
+  }
+  $('card').innerHTML=`<article class="card c-${c}"><div class="chead"><span class="qid">${q.id}</span><span>${CH[c]} · ${n} sur 8</span></div><h2>${esc(q.t)}</h2><p class="stem">${esc(q.s)}</p><ol class="opts">${opts}</ol>${verso}</article>${ctrl}`;
+}
+function stats(m){
+  const rr=S.runs[m];let tot=0,ans=0,om=0,ds=0;const per={HRP:0,RU:0,PP:0};
+  const rows=Q.map(q=>{const r=rr[q.id],k=keyArr(q),ok=exact(r,q);if(r&&r.submitted){ans++;k.forEach((v,i)=>{if(v&&!r.sel[i])om++;if(!v&&r.sel[i])ds++})}if(ok){tot++;per[chOf(q)]++}return{q,r,ok}});
+  return{tot,ans,om,ds,per,rows};
+}
+const HEAD=['session','participant','version','mode','question_id','repondue','A','B','C','D','E','corrige','score_exact','date','temps_s','confiance','avis_relecture','commentaire'];
+const ansRow=(m,q)=>{const r=S.runs[m][q.id];return r?[S.sid,S.pid,VERSION,m==='train'?'entrainement':'evaluation',q.id,r.submitted?1:0,...r.sel,q.k,exact(r,q)?1:0,r.ts?new Date(r.ts).toLocaleString('fr-FR'):'',Math.round(r.ms/1000),r.conf??'','','']:null};
+const revRow=q=>{const R=S.reviews[q.id];return R&&(R.v||R.c)?[S.sid,S.pid,VERSION,'relecture',q.id,'','','','','','',q.k,'',new Date().toLocaleString('fr-FR'),'','',R.v?VLAB[R.v]:'',R.c||'']:null};
+let sendQ=[],sendT=null;
+function send(rows){
+  if(!SEND_URL)return;rows=rows.filter(Boolean);if(!rows.length)return;
+  sendQ.push(...rows);clearTimeout(sendT);
+  sendT=setTimeout(()=>{const body=JSON.stringify({head:HEAD,rows:sendQ});sendQ=[];setStatus('Envoi…');
+    fetch(SEND_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body})
+    .then(()=>setStatus('Réponse transmise'),()=>setStatus('Envoi impossible : utilisez Copier le CSV'))},800);
+}
+function csv(){
+  const out=[HEAD];
+  for(const m of ['train','exam'])for(const q of Q){const x=ansRow(m,q);if(x)out.push(x)}
+  for(const q of Q){const x=revRow(q);if(x)out.push(x)}
+  return out.map(row=>row.map(v=>{v=String(v);return /[;"\n,]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
+}
+function labs(){document.querySelectorAll('.stack').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))})}
+function renderResults(){
+  const m=S.runs.exam&&Object.keys(S.runs.exam).length&&S.examDone?'exam':'train';
+  const st=stats(m);
+  const revs=Q.filter(q=>S.reviews[q.id]?.v);
+  const flagged=Q.filter(q=>S.reviews[q.id]?.v&&S.reviews[q.id].v!=='ok'||S.reviews[q.id]?.c);
+  $('res').innerHTML=`<h2 style="font-size:32px;line-height:1.1;margin:22px 0 4px">${st.ans?`${st.tot} sur 24 questions exactes`:'Aucune réponse enregistrée pour l’instant'}</h2>
+  <p class="note">Participant ${esc(S.pid)} · ${m==='exam'?'évaluation terminée':'entraînement'} · barème : 1 point si l’ensemble coché correspond exactement au corrigé, sinon 0.${S.runs.exam&&Object.keys(S.runs.exam).length&&!S.examDone?' Évaluation en cours : terminez-la pour l’inclure ici.':''}</p>
+  <div class="score">
+    <div class="tile"><div class="big">${st.tot}<span style="font-size:.45em;color:var(--soft)"> / 24</span></div><p class="note">${st.ans} question${st.ans>1?"s":""} répondue${st.ans>1?"s":""}</p></div>
+    <div class="tile">${Object.keys(CH).map(c=>`<div class="bar c-${c}"><span>${CH[c]}</span><div class="track"><div style="width:${st.per[c]/8*100}%"></div></div><span>${st.per[c]} / 8</span></div>`).join('')}</div>
+    <div class="tile"><p style="margin:0"><span class="mc">${st.om}</span> réponses exactes omises</p><p style="margin:4px 0 0"><span class="koc">${st.ds}</span> distracteurs cochés</p><p class="note" style="margin:8px 0 0">Relecture : ${revs.length} / 24 questions avisées, ${flagged.length} signalées</p></div>
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Question</th><th>Réponse</th><th>Corrigé</th><th>Score</th><th>Temps</th><th>Confiance</th><th>Relecture</th></tr></thead><tbody>
+  ${st.rows.map(({q,r,ok})=>{const R=S.reviews[q.id]||{};return `<tr><td class="n"><a href="#" data-go="${q.id}">${q.id}</a></td><td>${r&&r.submitted?letters(r.sel):'non répondue'}</td><td>${q.k.split('').join(', ')}</td><td class="${ok?'okc':'koc'}">${r&&r.submitted?(ok?1:0):'–'}</td><td class="n">${r&&r.ms?Math.round(r.ms/1000)+' s':'–'}</td><td>${r?.conf??'–'}</td><td>${R.v?VLAB[R.v]:'–'}${R.c?' : '+esc(R.c):''}</td></tr>`}).join('')}
+  </tbody></table></div>
+  <div class="exp"><button class="btn pri" style="--c:var(--hrp)" data-x="copy">Copier le CSV</button><button class="btn" data-x="dl" id="dlb" hidden>Télécharger le CSV</button><button class="btn" data-x="resetExam">Recommencer l’évaluation</button><button class="btn" data-x="resetAll">Tout effacer</button></div>
+  <textarea id="csvbox" readonly aria-label="CSV"></textarea>
+  <p class="note">Le CSV suit le format proposé : une ligne par question et par mode, choix A à E en variables binaires, réponse vide distinguée de « non répondue » (colonne repondue), temps et confiance de 1 à 5, puis les avis de relecture.</p>
+  <div id="inbox"></div>`;
+  if(!window.claude){$('dlb').hidden=false;$('dlb').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv()],{type:'text/csv'}));a.download='qcm-obstetrique-'+S.pid+'.csv';a.click()}}
+  Promise.resolve(window.claude?.use?.('downloads')).then(d=>{if(d){$('dlb').hidden=false;$('dlb').onclick=async()=>{try{await d.save({filename:'qcm-obstetrique-'+S.pid+'.csv',data:csv()})}catch(e){}}}}).catch(()=>{});
+  labs();if(isOwner)renderInbox();
+}
+async function renderInbox(){
+  const box=$('inbox');if(!box||!db)return;
+  try{
+    const snap=await db.collection('submissions').get();
+    const docs=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const u=await window.claude.use('user');const ps=u?await u.profiles(docs.map(d=>d.id)):{};
+    box.innerHTML=`<h3 style="font-size:22px;margin:28px 0 6px">Réponses reçues (${docs.length})</h3><p class="note">Visible par vous seul, en tant que propriétaire de la page.</p><div class="scroll"><table class="stack"><thead><tr><th>Personne</th><th>Identifiant</th><th>Entraînement</th><th>Évaluation</th><th>Avis de relecture</th></tr></thead><tbody>${docs.map(d=>{
+      const sc=m=>{const rr=d.runs?.[m]||{};const a=Q.filter(q=>rr[q.id]?.submitted).length;return a?Q.filter(q=>exact(rr[q.id],q)).length+' / 24 ('+a+' rép.)':'–'};
+      const rv=Object.entries(d.reviews||{}).filter(([k,v])=>v&&(v.v&&v.v!=='ok'||v.c)).map(([k,v])=>esc(k)+' : '+esc(VLAB[v.v]||'')+(v.c?' « '+esc(v.c)+' »':'')).join('<br>');
+      return `<tr><td>${esc(ps[d.id]?.name||'Quelqu’un')}</td><td>${esc(d.pid)}</td><td>${sc('train')}</td><td>${d.examDone?sc('exam'):'en cours'}</td><td>${rv||Object.values(d.reviews||{}).filter(v=>v?.v).length+' conformes'}</td></tr>`}).join('')}</tbody></table></div>`;labs();
+  }catch(e){box.innerHTML='<p class="note">Les réponses partagées ne sont pas lisibles depuis cette vue.</p>'}
+}
+function render(){
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+  $('help').textContent=HELP[S.mode];$('pid').value=S.pid;
+  const res=S.mode==='results';$('deck').hidden=res;$('res').hidden=!res;
+  if(res)renderResults();else{renderMap();renderCard()}
+}
+function go(i){stamp();S.idx=Math.max(0,Math.min(Q.length-1,i));save();render();window.scrollTo({top:0,behavior:'smooth'})}
+function setMode(m){stamp();if(S.mode==='review'||m==='review'){}S.mode=m;save();render()}
+function submit(){const q=Q[S.idx],r=rec(q);r.ms+=Date.now()-t0;t0=Date.now();r.submitted=true;r.ts=Date.now();save();send([ansRow(S.mode==='exam'?'exam':'train',q)]);
+  if(S.mode==='exam'){if(S.idx<Q.length-1)go(S.idx+1);else render()}else render()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a[data-go]');if(!b)return;
+  if(b.dataset.m)return setMode(b.dataset.m);
+  if(b.dataset.i)return go(+b.dataset.i);
+  if(b.dataset.go){e.preventDefault();S.mode=S.runs.exam&&S.examDone?'exam':'train';S.idx=Q.findIndex(q=>q.id===b.dataset.go);t0=Date.now();save();return render()}
+  if(b.dataset.o){const r=rec(Q[S.idx]);r.sel[+b.dataset.o]^=1;save();return renderCard()}
+  if(b.dataset.c){const r=rec(Q[S.idx]);r.conf=r.conf===+b.dataset.c?null:+b.dataset.c;save();return renderCard()}
+  if(b.dataset.v){const id=Q[S.idx].id,R=S.reviews[id]||(S.reviews[id]={});R.v=R.v===b.dataset.v?null:b.dataset.v;save();send([revRow(Q[S.idx])]);renderMap();return renderCard()}
+  const a=b.dataset.a;
+  if(a==='prev')return go(S.idx-1);
+  if(a==='next'){if(S.idx===Q.length-1)return setMode('results');return go(S.idx+1)}
+  if(a==='submit')return submit();
+  if(a==='retry'){const r=rec(Q[S.idx]);r.submitted=false;r.sel=[0,0,0,0,0];t0=Date.now();save();return render()}
+  if(a==='finish'){S.examDone=true;save();send(Q.map(q=>ansRow('exam',q)));return setMode('results')}
+  const x=b.dataset.x;
+  if(x==='copy'){const t=csv(),box=$('csvbox');navigator.clipboard?.writeText(t).then(()=>{b.textContent='CSV copié'},()=>{box.style.display='block';box.value=t;box.select();b.textContent='Copiez le texte ci-dessous'})??(box.style.display='block',box.value=t,box.select())}
+  if(x==='resetExam'){if(b.dataset.sure){S.runs.exam={};S.examDone=false;S.mode='exam';S.idx=0;save();render()}else{b.dataset.sure=1;b.textContent='Confirmer : effacer l’évaluation'}}
+  if(x==='resetAll'){if(b.dataset.sure){const p=S.pid;S=fresh();S.pid=p;save();render()}else{b.dataset.sure=1;b.textContent='Confirmer : tout effacer'}}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='cmt'){const id=Q[S.idx].id,R=S.reviews[id]||(S.reviews[id]={});R.c=e.target.value;save();clearTimeout(window._ct);const q=Q[S.idx];window._ct=setTimeout(()=>send([revRow(q)]),1500)}
+  if(e.target.id==='pid'){S.pid=e.target.value.trim().slice(0,40)||S.pid;save()}
+});
+document.addEventListener('keydown',e=>{
+  if(S.mode==='results'||/INPUT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toUpperCase();
+  if(L.includes(k)&&k.length===1){const btn=document.querySelector(`.opt[data-o="${L.indexOf(k)}"]`);if(btn&&!btn.disabled)btn.click()}
+  else if(e.key==='ArrowRight')go(S.idx+1);
+  else if(e.key==='ArrowLeft')go(S.idx-1);
+  else if(e.key==='Enter'&&!e.target.closest('button')){const s=document.querySelector('[data-a=submit],[data-a=next]');if(s){e.preventDefault();s.click()}}
+});
+render();
+(async()=>{
+  try{
+    const u=await window.claude?.use?.('user');const d=await window.claude?.use?.('db');
+    if(!u||!d)return;
+    isOwner=(await u.isOwner())??false;uid=await u.id();db=d;
+    if(!uid)return;
+    const snap=await db.doc('submissions/'+uid).get();
+    const local=Object.keys(S.runs.train).length+Object.keys(S.runs.exam).length+Object.keys(S.reviews).length;
+    if(snap.exists&&!local){const v=snap.data();S={...S,pid:v.pid||S.pid,runs:JSON.parse(JSON.stringify(v.runs||S.runs)),examDone:!!v.examDone,reviews:JSON.parse(JSON.stringify(v.reviews||{}))};render()}
+    dbReady=true;
+    if(local)save();else setStatus('Connecté : vos réponses seront transmises à l’auteur');
+    if(S.mode==='results'&&isOwner)renderInbox();
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>

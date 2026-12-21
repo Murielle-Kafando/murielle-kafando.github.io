@@ -39,6 +39,9 @@ main:
   - title: "Conferences"  
     url: /conferences/
 
+  - title: "MCQ Quiz"
+    url: /quiz/
+
   # - title: "CV"
   #   url: /cv-json/
     
