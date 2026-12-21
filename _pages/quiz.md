@@ -14,6 +14,6 @@ An interactive bank of 24 multiple-choice questions in obstetrics, presented as 
 - **Relecture** (review): for teachers and peers to mark each question as correct or to be revised, with a comment.
 - **Résultats** (results): your score per question and per chapter, with a CSV export.
 
-Your answers are saved in your browser and sent anonymously to the author, under the identifier you choose on the page.
+The quiz is fully anonymous. Each person automatically receives a personal code when they start. Entering that code on another device picks up where they left off, so nobody is counted twice. No names or personal data are collected.
 
 <p><a class="btn btn--primary btn--large" href="{{ base_path }}/qcm-obstetrique/">Start the quiz</a></p>

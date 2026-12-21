@@ -91,6 +91,13 @@ h1{font-size:clamp(26px,4vw,36px);line-height:1.08;margin:0;text-wrap:balance;fo
 textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px}
 .hint{font-size:14px;color:var(--soft);margin:6px 0 30px}
 .res{padding-block:10px 40px}
+[hidden]{display:none!important}
+.gate{max-width:36em;margin:48px auto 60px}.gate h2{font-size:clamp(24px,3.2vw,30px);line-height:1.15;margin:0 0 10px}
+.gate form{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}.gate input{flex:1 1 14em;min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg);font-size:18px;text-transform:uppercase}
+.gate details{margin-top:22px}.gate summary{cursor:pointer;color:var(--soft);font-weight:600}
+.codebox{margin:18px 0 0;padding:16px 18px;border:2px solid var(--hrp);border-radius:12px;background:var(--panel)}.codebox p{margin:0 0 6px}.codebox b{font:700 22px Sora,sans-serif;letter-spacing:.04em;color:var(--hrp)}
+.gerr{color:var(--bad);font-weight:600;min-height:1.5em;margin:0}
+.pid b{color:#fff;font-family:Sora,sans-serif}.pid button{border:1px solid rgb(255 255 255/.35);background:none;color:#fff;border-radius:8px;padding:6px 10px;min-height:36px;font-size:14px}
 .score{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:18px;margin:16px 0 24px}
 .tile{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--panel)}
 .big{font-size:clamp(40px,7vw,64px);font-weight:700;line-height:1}
@@ -126,13 +133,23 @@ td.n{white-space:nowrap;font-family:Sora,sans-serif;font-size:14px}
         <button data-m="review">Relecture</button>
         <button data-m="results">Résultats</button>
       </div>
-      <label class="pid">Identifiant <input id="pid" autocomplete="off" spellcheck="false"></label>
+      <span class="pid" id="pidbox" hidden>Code <b id="pidv"></b> <button id="chg" type="button">Changer</button></span>
     </div>
   </div>
 </header>
 <div class="modehelp"><div class="wrap"><span id="help"></span><span id="status">Enregistré sur ce navigateur</span></div></div>
 <main class="wrap">
-  <section id="deck">
+  <section id="gate" class="gate" hidden>
+    <h2>Bienvenue</h2>
+    <p>Le quiz est anonyme. En commençant, vous recevez un code personnel, par exemple <b>K7M4-Q2XA</b>. Aucune donnée personnelle n’est demandée ni enregistrée.</p>
+    <p><button class="btn pri" id="gnew" type="button" style="--c:var(--hrp)">Commencer le quiz</button></p>
+    <details id="ghave"><summary>J’ai déjà un code (pour reprendre sur un autre appareil)</summary>
+    <form id="gform" autocomplete="off"><input id="gid" aria-label="Code personnel" placeholder="XXXX-XXXX" spellcheck="false" autocapitalize="characters" maxlength="12" required><button class="btn" id="gbtn">Reprendre</button></form>
+    <p class="note">Le tiret et les espaces sont facultatifs.</p></details>
+    <p class="gerr" id="gerr" role="alert"></p>
+  </section>
+  <div id="newcode" class="codebox" hidden><p>Votre code personnel : <b id="ncv"></b></p><p class="note">Notez-le. Il vous permet de reprendre le quiz sur un autre appareil sans être compté deux fois. Sur cet appareil, il est retenu automatiquement.</p><button class="btn" id="ncok" type="button">J’ai noté mon code</button></div>
+  <section id="deck" hidden>
     <nav class="map" id="map" aria-label="Questions"></nav>
     <div id="card"></div>
     <p class="hint">Raccourcis : touches A à E pour cocher, Entrée pour valider, flèches gauche et droite pour changer de carte.</p>
@@ -179,9 +196,12 @@ const HELP={train:'Entraînement : cochez, validez, puis la carte se retourne av
 const VLAB={ok:'Conforme',reword:'À reformuler',key:'Corrigé à revoir'};
 const KEY='qcm-obst-v1';
 const fresh=()=>({sid:Math.random().toString(36).slice(2,10),pid:'ETU-'+Math.random().toString(36).slice(2,6).toUpperCase(),mode:'train',idx:0,runs:{train:{},exam:{}},examDone:false,reviews:{}});
-let S;
-try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
-if(!S.sid)S.sid=Math.random().toString(36).slice(2,10);
+const LAST='qcm-obst-dernier-code';
+const ALPHA='23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+/* Code = 7 caractères aléatoires + 1 caractère de contrôle, affiché XXXX-XXXX. Renvoie le code formaté, ou '' s'il est mal saisi. */
+const codeOf=v=>{const c=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8||[...c].some(x=>!ALPHA.includes(x)))return '';
+  let t=0;for(let i=0;i<7;i++)t+=(i+1)*ALPHA.indexOf(c[i]);return ALPHA[t%31]===c[7]?c.slice(0,4)+'-'+c.slice(4):''};
+let S=null;
 let t0=Date.now(),db=null,uid=null,dbReady=false,dbT=null,isOwner=false;
 const run=()=>S.runs[S.mode==='exam'?'exam':'train'];
 const rec=q=>run()[q.id]||(run()[q.id]={sel:[0,0,0,0,0],submitted:false,ms:0,conf:null,ts:null});
@@ -191,7 +211,7 @@ const revealed=r=>S.mode==='review'||(S.mode==='train'&&r.submitted)||(S.mode===
 const letters=a=>a.map((v,i)=>v?L[i]:'').join(', ').replace(/(, )+/g,', ').replace(/^, |, $/g,'')||'aucune';
 function setStatus(t){$('status').textContent=t}
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(!S)return;try{localStorage.setItem(KEY+':'+S.pid,JSON.stringify(S))}catch(e){}
   if(db&&uid&&dbReady){clearTimeout(dbT);setStatus('Envoi…');dbT=setTimeout(async()=>{
     try{await db.doc('submissions/'+uid).set({pid:S.pid,version:VERSION,updated:Date.now(),runs:S.runs,examDone:S.examDone,reviews:S.reviews});setStatus('Enregistré et transmis à l’auteur')}
     catch(e){setStatus('Enregistré sur ce navigateur seulement : utilisez Copier le CSV')}
@@ -242,9 +262,9 @@ function stats(m){
   const rows=Q.map(q=>{const r=rr[q.id],k=keyArr(q),ok=exact(r,q);if(r&&r.submitted){ans++;k.forEach((v,i)=>{if(v&&!r.sel[i])om++;if(!v&&r.sel[i])ds++})}if(ok){tot++;per[chOf(q)]++}return{q,r,ok}});
   return{tot,ans,om,ds,per,rows};
 }
-const HEAD=['session','participant','version','mode','question_id','repondue','A','B','C','D','E','corrige','score_exact','date','temps_s','confiance','avis_relecture','commentaire'];
-const ansRow=(m,q)=>{const r=S.runs[m][q.id];return r?[S.sid,S.pid,VERSION,m==='train'?'entrainement':'evaluation',q.id,r.submitted?1:0,...r.sel,q.k,exact(r,q)?1:0,r.ts?new Date(r.ts).toLocaleString('fr-FR'):'',Math.round(r.ms/1000),r.conf??'','','']:null};
-const revRow=q=>{const R=S.reviews[q.id];return R&&(R.v||R.c)?[S.sid,S.pid,VERSION,'relecture',q.id,'','','','','','',q.k,'',new Date().toLocaleString('fr-FR'),'','',R.v?VLAB[R.v]:'',R.c||'']:null};
+const HEAD=['session','participant','version','mode','question_id','repondue','A','B','C','D','E','corrige','score_exact','date','temps_s','confiance','avis_relecture','commentaire','evaluation_terminee'];
+const ansRow=(m,q)=>{const r=S.runs[m][q.id];return r?[S.sid,S.pid,VERSION,m==='train'?'entrainement':'evaluation',q.id,r.submitted?1:0,...r.sel,q.k,exact(r,q)?1:0,r.ts?new Date(r.ts).toLocaleString('fr-FR'):'',Math.round(r.ms/1000),r.conf??'','','',m==='exam'&&S.examDone?1:0]:null};
+const revRow=q=>{const R=S.reviews[q.id];return R&&(R.v||R.c)?[S.sid,S.pid,VERSION,'relecture',q.id,'','','','','','',q.k,'',new Date().toLocaleString('fr-FR'),'','',R.v?VLAB[R.v]:'',R.c||'','']:null};
 let sendQ=[],sendT=null;
 function send(rows){
   if(!SEND_URL)return;rows=rows.filter(Boolean);if(!rows.length)return;
@@ -297,7 +317,8 @@ async function renderInbox(){
 }
 function render(){
   document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
-  $('help').textContent=HELP[S.mode];$('pid').value=S.pid;
+  $('gate').hidden=true;$('modes').hidden=false;$('pidbox').hidden=false;$('pidv').textContent=S.pid;
+  $('help').textContent=HELP[S.mode];
   const res=S.mode==='results';$('deck').hidden=res;$('res').hidden=!res;
   if(res)renderResults();else{renderMap();renderCard()}
 }
@@ -307,6 +328,8 @@ function submit(){const q=Q[S.idx],r=rec(q);r.ms+=Date.now()-t0;t0=Date.now();r.
   if(S.mode==='exam'){if(S.idx<Q.length-1)go(S.idx+1);else render()}else render()}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,a[data-go]');if(!b)return;
+  if(b.id==='chg'){if(S){stamp();save()}S=null;return showGate()}
+  if(!S)return;
   if(b.dataset.m)return setMode(b.dataset.m);
   if(b.dataset.i)return go(+b.dataset.i);
   if(b.dataset.go){e.preventDefault();S.mode=S.runs.exam&&S.examDone?'exam':'train';S.idx=Q.findIndex(q=>q.id===b.dataset.go);t0=Date.now();save();return render()}
@@ -322,25 +345,78 @@ document.addEventListener('click',e=>{
   const x=b.dataset.x;
   if(x==='copy'){const t=csv(),box=$('csvbox');navigator.clipboard?.writeText(t).then(()=>{b.textContent='CSV copié'},()=>{box.style.display='block';box.value=t;box.select();b.textContent='Copiez le texte ci-dessous'})??(box.style.display='block',box.value=t,box.select())}
   if(x==='resetExam'){if(b.dataset.sure){S.runs.exam={};S.examDone=false;S.mode='exam';S.idx=0;save();render()}else{b.dataset.sure=1;b.textContent='Confirmer : effacer l’évaluation'}}
-  if(x==='resetAll'){if(b.dataset.sure){const p=S.pid;S=fresh();S.pid=p;save();render()}else{b.dataset.sure=1;b.textContent='Confirmer : tout effacer'}}
+  if(x==='resetAll'){if(b.dataset.sure){const p=S.pid;S=fresh();S.pid=p;S.sid='C-'+p;save();render()}else{b.dataset.sure=1;b.textContent='Confirmer : tout effacer'}}
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='cmt'){const id=Q[S.idx].id,R=S.reviews[id]||(S.reviews[id]={});R.c=e.target.value;save();clearTimeout(window._ct);const q=Q[S.idx];window._ct=setTimeout(()=>send([revRow(q)]),1500)}
-  if(e.target.id==='pid'){S.pid=e.target.value.trim().slice(0,40)||S.pid;save()}
 });
 document.addEventListener('keydown',e=>{
-  if(S.mode==='results'||/INPUT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(!S||S.mode==='results'||/INPUT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key.toUpperCase();
   if(L.includes(k)&&k.length===1){const btn=document.querySelector(`.opt[data-o="${L.indexOf(k)}"]`);if(btn&&!btn.disabled)btn.click()}
   else if(e.key==='ArrowRight')go(S.idx+1);
   else if(e.key==='ArrowLeft')go(S.idx-1);
   else if(e.key==='Enter'&&!e.target.closest('button')){const s=document.querySelector('[data-a=submit],[data-a=next]');if(s){e.preventDefault();s.click()}}
 });
-render();
+function showGate(msg){
+  $('gate').hidden=false;$('deck').hidden=true;$('res').hidden=true;$('modes').hidden=true;$('pidbox').hidden=true;
+  $('newcode').hidden=true;$('ghave').open=!!msg;
+  $('help').textContent='Cliquez sur « Commencer le quiz » pour recevoir votre code.';setStatus('');$('gerr').textContent=msg||'';$('gid').value='';$('gbtn').disabled=false;$('gnew').focus();
+}
+/* Interroge le script Google : le code est-il reconnu, et quelles réponses ont déjà été reçues ? null si injoignable. */
+async function fetchServer(sid){
+  if(!SEND_URL)return null;
+  try{const r=await fetch(SEND_URL+'?session='+encodeURIComponent(sid));const d=await r.json();return d&&typeof d==='object'?d:null}catch(e){return null}
+}
+function enter(code,d){
+  try{S=JSON.parse(localStorage.getItem(KEY+':'+code))}catch(e){S=null}
+  if(!S||!S.runs)S=fresh();
+  S.pid=code;S.sid='C-'+code;t0=Date.now();
+  try{localStorage.setItem(LAST,code)}catch(e){}
+  save();render();
+  if(d)merge(d);else setStatus(SEND_URL?'Hors ligne : réponses gardées sur ce navigateur':'Enregistré sur ce navigateur');
+}
+function kick(){S=null;try{localStorage.removeItem(LAST)}catch(e){}showGate('Ce code n’est pas reconnu. Vérifiez la saisie.')}
+const newCode=()=>{const a=new Uint32Array(7);crypto.getRandomValues(a);const r=[...a].map(x=>ALPHA[x%31]).join('');let t=0;for(let i=0;i<7;i++)t+=(i+1)*ALPHA.indexOf(r[i]);const c=r+ALPHA[t%31];return c.slice(0,4)+'-'+c.slice(4)};
+$('gnew').addEventListener('click',()=>{const code=newCode();enter(code,null);setStatus(SEND_URL?'Enregistré et transmis':'Enregistré sur ce navigateur');$('ncv').textContent=code;$('newcode').hidden=false});
+$('ncok').addEventListener('click',()=>{$('newcode').hidden=true});
+async function login(raw){
+  const code=codeOf(raw);
+  if(!code){$('gerr').textContent='Code invalide : vérifiez la saisie (8 caractères, comme affiché lors de votre premier passage).';return}
+  $('gbtn').disabled=true;$('gerr').textContent='';setStatus('Vérification du code…');
+  const d=await fetchServer('C-'+code);
+  $('gbtn').disabled=false;
+  if(d&&d.valid===false)return kick();
+  enter(code,d);
+}
+/* Fusionne les réponses déjà envoyées sous ce code (autre appareil ou navigateur). */
+function merge(d){
+  if(!S||!Array.isArray(d.head)||!Array.isArray(d.rows))return setStatus('Enregistré et transmis');
+  const h=d.head;let n=0;
+  const rows=d.rows.map(r=>{const o={};h.forEach((c,i)=>o[c]=r[i]);return o});
+  const locked=rows.some(o=>o.mode==='evaluation'&&+o.evaluation_terminee===1);
+  if(locked){S.runs.exam={};S.examDone=true}
+  rows.forEach(o=>{
+    const q=Q.find(x=>x.id===o.question_id);if(!q)return;
+    const m={entrainement:'train',evaluation:'exam'}[o.mode];
+    if(m){
+      if(+o.repondue!==1||S.runs[m][q.id]?.submitted)return;
+      S.runs[m][q.id]={sel:[...L].map(c=>+o[c]===1?1:0),submitted:true,ms:(+o.temps_s||0)*1000,conf:o.confiance===''||o.confiance==null?null:+o.confiance,ts:null};n++;
+    }else if(o.mode==='relecture'&&!S.reviews[q.id]){
+      S.reviews[q.id]={v:Object.keys(VLAB).find(k=>VLAB[k]===o.avis_relecture)||null,c:o.commentaire||''};n++;
+    }
+  });
+  save();render();
+  setStatus(locked?'Évaluation déjà terminée avec ce code':n?n+' réponse'+(n>1?'s':'')+' récupérée'+(n>1?'s':'')+' depuis un autre appareil':'Enregistré et transmis');
+}
+$('gform').addEventListener('submit',e=>{e.preventDefault();login($('gid').value)});
+{let last=null;try{last=localStorage.getItem(LAST)}catch(e){}const code=codeOf(last);
+  if(code){enter(code,null);setStatus('Vérification du code…');fetchServer('C-'+code).then(d=>{if(!S||S.pid!==code)return;if(d&&d.valid===false)return kick();if(d)merge(d);else setStatus(SEND_URL?'Hors ligne : réponses gardées sur ce navigateur':'Enregistré sur ce navigateur')})}
+  else showGate()}
 (async()=>{
   try{
     const u=await window.claude?.use?.('user');const d=await window.claude?.use?.('db');
-    if(!u||!d)return;
+    if(!u||!d||!S)return;
     isOwner=(await u.isOwner())??false;uid=await u.id();db=d;
     if(!uid)return;
     const snap=await db.doc('submissions/'+uid).get();
