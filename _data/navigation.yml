@@ -39,7 +39,7 @@ main:
   - title: "Conferences"  
     url: /conferences/
 
-  - title: "MCQ Quiz"
+  - title: "QCM"
     url: /quiz/
 
   # - title: "CV"
